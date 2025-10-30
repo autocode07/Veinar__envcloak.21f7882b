@@ -25,48 +25,6 @@ class EncryptedEnvLoader:
         self.key_file = Path(key_file)
         self.decrypted_data = None
 
-    def load(self):
-        """
-        Load and decrypt the environment variables file.
-        """
-        try:
-            # Ensure key file exists
-            if not self.key_file.exists():
-                raise KeyFileNotFoundException(details=str(self.key_file))
-
-            # Ensure encrypted file exists
-            if not self.file_path.exists():
-                raise EncryptedFileNotFoundException(details=str(self.file_path))
-
-            # Read the key
-            with open(self.key_file, "rb") as kf:
-                key = kf.read()
-
-            # Decrypt the file to a temporary file with the same extension
-            temp_decrypted_path = self.file_path.with_suffix(
-                self.file_path.suffix + ".tmp"
-            )
-            try:
-                decrypt_file(self.file_path, temp_decrypted_path, key)
-            except FileDecryptionException as e:
-                raise EncryptedEnvLoaderException(
-                    "Decryption failed during file processing.", details=str(e)
-                ) from e
-
-            # Detect file format and parse it
-            self.decrypted_data = self._parse_file(temp_decrypted_path)
-
-            # Clean up the temporary file
-            os.remove(temp_decrypted_path)
-            return self
-
-        except EncryptedEnvLoaderException:
-            raise
-        except Exception as e:
-            raise EncryptedEnvLoaderException(
-                "An unexpected error occurred during the load process.", details=str(e)
-            ) from e
-
     def _parse_file(self, file_path: Path):
         """
         Detect the format of the decrypted file and parse it into a dictionary.
