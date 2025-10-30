@@ -62,7 +62,6 @@ def check_directory_overwrite(directory_path: str):
 
 def check_permissions(file_path: str, write: bool = False):
     """Check if a file or directory has read/write permissions."""
-    path = Path(file_path)
     if write and not os.access(path, os.W_OK):
         raise PermissionError(f"Write permission denied: {file_path}")
     if not write and not os.access(path, os.R_OK):
