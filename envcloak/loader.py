@@ -85,12 +85,12 @@ class EncryptedEnvLoader:
                     return yaml.safe_load(f)
             elif base_suffix in {".xml"}:  # XML
                 return self._parse_xml(file_path)
-            elif base_suffix in {".env", ""}:  # Plaintext
-                return dotenv_values(file_path)
-            else:
+            elif base_suffix in {".env", ""}:
                 raise UnsupportedFileFormatException(
                     details=f"File format detected: {base_suffix}"
                 )
+            else:  # Plaintext
+                return dotenv_values(file_path)
         except UnsupportedFileFormatException:
             raise
         except Exception as e:
